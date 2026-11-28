@@ -1,6 +1,6 @@
 # SplitEase — Roommate Expense Splitter
 
-SplitEase is a MERN-stack college capstone project for tracking shared flat expenses. Authentication, roommate groups, expense management, balances, repayment records, spending analytics, and CSV expense export are implemented. Deployment and submission artifacts remain planned.
+SplitEase is a MERN-stack college capstone project for tracking shared flat expenses. Authentication, roommate groups, expense management, balances, repayment records, spending analytics, and CSV expense export are implemented. Render and Vercel deployment configuration is prepared; no live deployment is claimed until the provider setup is completed and verified.
 
 ## Technology
 
@@ -126,4 +126,4 @@ Implementation screenshots will be added under `docs/screenshots/` as features a
 
 ## Deployment or recorded demo
 
-Frontend/backend deployment links or a recorded end-to-end demo will be added after deployment and verification. No deployment is claimed at this stage.
+See [docs/deployment.md](docs/deployment.md) for the exact Render, Vercel, and MongoDB Atlas settings supported by this codebase. The repository includes a Render Blueprint, a Vercel SPA rewrite, and no real credentials. You still need to connect the repository in each provider, enter the private Atlas connection URI, configure the Vercel and Render domains, allow Render's outbound IP ranges in Atlas, and verify the deployed app. No deployment URL is claimed yet.

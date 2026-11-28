@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest } from '../api/client.js';
+import { BusFront, Clapperboard, Coffee, CreditCard, House, MoreHorizontal, ReceiptText, ShoppingBag, ShoppingBasket, Zap } from 'lucide-react';
+import LoadingSkeleton from './LoadingSkeleton.jsx';
 
 const categories = ['Food', 'Groceries', 'Rent', 'Utilities', 'Transport', 'Shopping', 'Entertainment', 'Other'];
 const today = (() => { const date = new Date(); const offset = date.getTimezoneOffset() * 60_000; return new Date(date.getTime() - offset).toISOString().slice(0, 10); })();
 const initial = (userId) => ({ title: '', amount: '', category: 'Food', paidBy: userId, participants: [userId], expenseDate: today });
 const money = (paise) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100);
+const categoryIcons = { Food: Coffee, Groceries: ShoppingBasket, Rent: House, Utilities: Zap, Transport: BusFront, Shopping: ShoppingBag, Entertainment: Clapperboard, Other: MoreHorizontal };
 function amountToPaise(value) {
   const match = String(value).trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);
   if (!match) return NaN;
@@ -66,13 +69,13 @@ export default function GroupExpenses({ group, currentUser }) {
     {error && <p className="form-error" role="alert">{error}</p>}{notice && <p className="form-success" role="status">{notice}</p>}
     <div className="expense-layout">
       <div className="expense-history">
-        {loading ? <p className="groups-state" role="status">Loading expenses...</p> : expenses.length === 0 ? <div className="groups-empty"><h3>No expenses yet</h3><p>Record the first shared cost using the form.</p></div> : expenses.map((expense) => <button className={`expense-row ${selected?.id === expense.id ? 'is-selected' : ''}`} key={expense.id} onClick={() => setSelected(expense)}><span className="expense-icon">{expense.category.slice(0, 1)}</span><span className="expense-row-main"><strong>{expense.title}</strong><small>{expense.category} · Paid by {expense.paidBy.name} · {new Date(expense.expenseDate).toLocaleDateString()}</small></span><strong className="expense-total">{money(expense.amountPaise)}</strong></button>)}
+        {loading ? <LoadingSkeleton rows={7} label="Loading expense history"/> : expenses.length === 0 ? <div className="groups-empty"><span className="feature-icon"><ReceiptText size={20}/></span><h3>No expenses yet</h3><p>Record the first shared cost using the form.</p></div> : expenses.map((expense) => { const Icon = categoryIcons[expense.category] || ReceiptText; return <button aria-label={`View ${expense.title}, ${expense.category}, paid by ${expense.paidBy.name}, ${money(expense.amountPaise)}`} className={`expense-row ${selected?.id === expense.id ? 'is-selected' : ''}`} key={expense.id} onClick={() => setSelected(expense)}><span className="expense-icon"><Icon size={18}/></span><span className="expense-row-main"><strong>{expense.title}</strong><small>{expense.category} · Paid by {expense.paidBy.name} · {new Date(expense.expenseDate).toLocaleDateString()}</small></span><strong className="expense-total">{money(expense.amountPaise)}</strong></button>; })}
         </div>
       <aside className="expense-side">
         <form id="expense-editor" className="group-panel expense-form" onSubmit={submit}>
           <h3>{editing ? 'Edit expense' : 'Add expense'}</h3>
           <label className="field-label">Title<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} minLength={2} maxLength={120} required /></label>
-          <label className="field-label">Amount (₹)<input type="number" inputMode="decimal" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} required /></label>
+          <label className="field-label">Amount (₹)<input type="number" inputMode="decimal" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} aria-describedby="amount-hint" required /><span id="amount-hint" className="field-hint">Enter rupees; shares are calculated to the paise.</span></label>
           <label className="field-label">Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{categories.map((c) => <option key={c}>{c}</option>)}</select></label>
           <label className="field-label">Paid by<select value={form.paidBy} onChange={(e) => setForm({ ...form, paidBy: e.target.value })}>{group.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
           <fieldset className="participant-field"><legend>Split between</legend>{group.members.map((m) => <label key={m.id}><input type="checkbox" checked={form.participants.includes(m.id)} onChange={() => toggleParticipant(m.id)} />{m.name}{m.id === form.paidBy ? ' (payer)' : ''}</label>)}</fieldset>

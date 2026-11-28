@@ -12,7 +12,7 @@ try {
 
 try {
   await connectDatabase();
-  app.listen(config.port, () => {
+  app.listen(config.port, '0.0.0.0', () => {
     console.log(`SplitEase API listening on port ${config.port}.`);
   });
 } catch {
