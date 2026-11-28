@@ -1,0 +1,30 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output and coverage
+dist/
+build/
+coverage/
+**/dist/
+**/build/
+**/coverage/
+
+# Logs and runtime data
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.npm/
+
+# Editor and operating system files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

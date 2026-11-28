@@ -1,0 +1,28 @@
+{
+  "name": "splitease-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "check": "node --check src/app.js && node --check src/server.js && node --check src/config/database.js && node --check src/config/env.js && node --check src/controllers/authController.js && node --check src/controllers/groupController.js && node --check src/controllers/expenseController.js && node --check src/controllers/balanceController.js && node --check src/middleware/authenticate.js && node --check src/middleware/errorHandler.js && node --check src/middleware/requireSameOrigin.js && node --check src/middleware/validateBody.js && node --check src/middleware/validateQuery.js && node --check src/models/User.js && node --check src/models/RefreshSession.js && node --check src/models/Group.js && node --check src/models/Expense.js && node --check src/models/Settlement.js && node --check src/routes/authRoutes.js && node --check src/routes/groupRoutes.js && node --check src/routes/expenseRoutes.js && node --check src/routes/settlementRoutes.js && node --check src/services/authService.js && node --check src/services/groupService.js && node --check src/services/expenseService.js && node --check src/services/balanceService.js && node --check src/validators/authValidators.js && node --check src/validators/groupValidators.js && node --check src/validators/expenseValidators.js && node --check src/validators/settlementValidators.js && node --check src/controllers/reportController.js && node --check src/routes/reportRoutes.js && node --check src/services/reportService.js && node --check src/validators/reportValidators.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "zod": "^3.24.1",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
+  }
+}

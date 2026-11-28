@@ -1,0 +1,80 @@
+%% SplitEase data model, checked against backend/src/models.
+%% Mongoose's default collection names: users, refreshsessions, groups, expenses, settlements.
+%% EXPENSE_SPLIT is an embedded subdocument (no collection and no _id).
+%% USER.role is the member/admin discriminator; there is no separate Admin model.
+erDiagram
+    USER ||--o{ REFRESH_SESSION : "has sessions"
+    REFRESH_SESSION ||--o| REFRESH_SESSION : "replaced by"
+    USER ||--o{ GROUP : "owns via owner ref"
+    USER }o--o{ GROUP : "membership refs in Group.members"
+    GROUP ||--o{ EXPENSE : "contains"
+    USER ||--o{ EXPENSE : "pays"
+    USER ||--o{ EXPENSE : "creates"
+    EXPENSE ||--|{ EXPENSE_SPLIT : "embeds split array"
+    USER ||--o{ EXPENSE_SPLIT : "split.user ref"
+    GROUP ||--o{ SETTLEMENT : "contains"
+    USER ||--o{ SETTLEMENT : "from debtor"
+    USER ||--o{ SETTLEMENT : "to creditor"
+    USER ||--o{ SETTLEMENT : "creates"
+
+    USER {
+        ObjectId _id PK
+        string name "required, trimmed, 2-60 chars"
+        string email UK "required, normalized, unique"
+        string passwordHash "required, select:false"
+        string role "member or admin"
+        Date createdAt
+        Date updatedAt
+    }
+    REFRESH_SESSION {
+        ObjectId _id PK
+        ObjectId user FK "required"
+        string tokenHash UK "SHA-256, select:false"
+        string familyId "required"
+        Date expiresAt "TTL index"
+        Date revokedAt "nullable"
+        ObjectId replacedBySessionId FK "nullable, self reference"
+        Date createdAt
+        Date updatedAt
+    }
+    GROUP {
+        ObjectId _id PK
+        string name "required, trimmed, 2-80 chars"
+        ObjectId owner FK "required, select:false"
+        ObjectId[] members FK "unique member IDs, at least one"
+        Date archivedAt "nullable"
+        number ledgerVersion "select:false"
+        Date createdAt
+        Date updatedAt
+    }
+    EXPENSE {
+        ObjectId _id PK
+        ObjectId group FK "required"
+        string title "required, trimmed, 2-120 chars"
+        number amountPaise "positive safe integer"
+        string category "Food/Groceries/Rent/Utilities/Transport/Shopping/Entertainment/Other"
+        ObjectId paidBy FK "required"
+        ObjectId[] participants FK "unique user IDs"
+        EXPENSE_SPLIT[] splits "embedded, total equals amountPaise"
+        Date expenseDate "required"
+        ObjectId createdBy FK "required"
+        Date createdAt
+        Date updatedAt
+    }
+    EXPENSE_SPLIT {
+        ObjectId user FK "required; embedded, no _id"
+        number amountPaise "positive safe integer"
+    }
+    SETTLEMENT {
+        ObjectId _id PK
+        ObjectId group FK "required"
+        ObjectId from FK "debtor, required"
+        ObjectId to FK "creditor, required, distinct from"
+        number amountPaise "positive safe integer"
+        ObjectId createdBy FK "required"
+        string note "trimmed, max 240 chars"
+        string idempotencyKey "required, unique with group"
+        Date paidAt "required"
+        Date createdAt
+        Date updatedAt
+    }
