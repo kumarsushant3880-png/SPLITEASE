@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Activity, ArrowLeft, LockKeyhole } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function AuthForm({ mode }) {
@@ -32,9 +33,11 @@ export default function AuthForm({ mode }) {
   }
 
   return (
+    <div className="auth-page">
+    <header className="public-header"><Link className="brand" to="/" aria-label="SplitEase home"><span className="brand-mark"><Activity size={19}/></span><span>SplitEase</span></Link><Link className="secondary-link" to="/"><ArrowLeft size={15}/> Home</Link></header>
     <section className="auth-layout">
       <div className="auth-intro">
-        <span className="eyebrow">SplitEase account</span>
+        <span className="eyebrow"><LockKeyhole size={14}/> Your shared living workspace</span>
         <h1>{isRegister ? 'Make shared living simpler.' : 'Welcome back.'}</h1>
         <p className="hero-copy">{isRegister ? 'Create an account to get started with your roommate expense space.' : 'Sign in to continue to your SplitEase dashboard.'}</p>
       </div>
@@ -68,5 +71,6 @@ export default function AuthForm({ mode }) {
         </p>
       </form>
     </section>
+    </div>
   );
 }
